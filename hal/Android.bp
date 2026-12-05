@@ -74,17 +74,16 @@ target_board_platform_cc_library_shared {
     }) + select(soong_config_variable("qtiaudio", "feature_sound_trigger"), {
         "true": ["-DSOUND_TRIGGER_ENABLED"],
         default: [],
+    }) + select((soong_config_variable("qtiaudio", "primary_platform"), soong_config_variable("ANDROID", "target_board_platform")), {
+        (any @ platform, default): ["-DPLATFORM_" + platform],
+        (default, "sdm660"): ["-DPLATFORM_MSMFALCON"],
+        (default, default): [],
+    }) + select((soong_config_variable("qtiaudio", "primary_max_channel_count"), soong_config_variable("ANDROID", "target_board_platform")), {
+        (any @ count, default): ["-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=" + count],
+        (default, "sdm660"): ["-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8"],
+        (default, default): [],
     }) + select(soong_config_variable("ANDROID", "target_board_platform"), {
-        "msm8998": [
-            "-DPLATFORM_MSM8998",
-            // Match the donor HAL's input validation ceiling; policy advertises up to 4.
-            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8",
-        ],
-        "sdm660": [
-            "-DPLATFORM_MSMFALCON",
-            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8",
-            "-DSOUND_TRIGGER_PLATFORM_NAME=sdm660",
-        ],
+        "sdm660": ["-DSOUND_TRIGGER_PLATFORM_NAME=sdm660"],
         default: [],
     }),
 
